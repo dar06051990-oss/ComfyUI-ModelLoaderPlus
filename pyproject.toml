@@ -1,0 +1,14 @@
+[project]
+name = "comfyui-modelloaderplus"
+version = "1.0.0"
+description = "Four native ComfyUI model and LoRA loaders with a shared visual manager and fast video previews."
+requires-python = ">=3.9"
+dependencies = []
+license = "MIT"
+
+[project.urls]
+Repository = "https://github.com/dar06051990-oss/ComfyUI-ModelLoaderPlus"
+
+[tool.comfy]
+PublisherId = "dar06051990-oss"
+DisplayName = "ComfyUI-ModelLoaderPlus"

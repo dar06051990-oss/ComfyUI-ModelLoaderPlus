@@ -1,0 +1,36 @@
+name: Publish ModelLoaderPlus release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-release.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Python and JavaScript syntax
+        run: |
+          python -m py_compile __init__.py
+          node --input-type=module --check < web/model_loader_plus.js
+      - name: Package extension
+        run: |
+          mkdir -p dist/ComfyUI-ModelLoaderPlus/web
+          cp __init__.py README.md LICENSE pyproject.toml dist/ComfyUI-ModelLoaderPlus/
+          cp web/model_loader_plus.js dist/ComfyUI-ModelLoaderPlus/web/
+          (cd dist && zip -qr ComfyUI-ModelLoaderPlus-v1.0.0.zip ComfyUI-ModelLoaderPlus)
+      - name: Publish stable release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo 'Release already exists.'
+            exit 0
+          fi
+          gh release create v1.0.0 dist/ComfyUI-ModelLoaderPlus-v1.0.0.zip --target "$GITHUB_SHA" --title 'ComfyUI-ModelLoaderPlus v1.0.0' --notes 'First public release. Four native loaders with a shared visual model manager, favorites, folder filters and optimized video previews. Based on the tested v0.1.5 implementation.' --latest
